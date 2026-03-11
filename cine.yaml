@@ -1,0 +1,441 @@
+openapi: 3.0.3
+info:
+  title: API Cine
+  description: API REST para gestionar cartelera, sesiones, salas, reservas y usuarios de un cine.
+  version: 1.0.0
+
+servers:
+  - url: https://api.cine.com/v1
+
+paths:
+
+  /peliculas:
+    get:
+      summary: Obtener lista de películas
+      parameters:
+        - in: query
+          name: enCartelera
+          schema:
+            type: boolean
+        - in: query
+          name: genero
+          schema:
+            type: string
+        - in: query
+          name: fecha
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Lista de películas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pelicula'
+
+    post:
+      summary: Crear película
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeliculaInput'
+      responses:
+        '201':
+          description: Película creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pelicula'
+
+  /peliculas/{id}:
+    get:
+      summary: Obtener una película por ID
+      parameters:
+        - $ref: '#/components/parameters/PeliculaId'
+      responses:
+        '200':
+          description: Película encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pelicula'
+        '404':
+          description: Película no encontrada
+
+    put:
+      summary: Actualizar película completamente
+      parameters:
+        - $ref: '#/components/parameters/PeliculaId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeliculaInput'
+      responses:
+        '200':
+          description: Película actualizada
+
+    patch:
+      summary: Actualizar parcialmente una película
+      parameters:
+        - $ref: '#/components/parameters/PeliculaId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeliculaInput'
+      responses:
+        '200':
+          description: Película actualizada
+
+    delete:
+      summary: Eliminar película
+      parameters:
+        - $ref: '#/components/parameters/PeliculaId'
+      responses:
+        '204':
+          description: Película eliminada
+
+  /sesiones:
+    get:
+      summary: Obtener sesiones
+      parameters:
+        - in: query
+          name: peliculaId
+          schema:
+            type: integer
+        - in: query
+          name: fecha
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: salaId
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Lista de sesiones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Sesion'
+
+    post:
+      summary: Crear sesión
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SesionInput'
+      responses:
+        '201':
+          description: Sesión creada
+
+  /sesiones/{id}:
+    get:
+      summary: Obtener sesión por ID
+      parameters:
+        - $ref: '#/components/parameters/SesionId'
+      responses:
+        '200':
+          description: Sesión encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sesion'
+        '404':
+          description: Sesión no encontrada
+
+    put:
+      summary: Actualizar sesión
+      parameters:
+        - $ref: '#/components/parameters/SesionId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SesionInput'
+      responses:
+        '200':
+          description: Sesión actualizada
+
+    delete:
+      summary: Eliminar sesión
+      parameters:
+        - $ref: '#/components/parameters/SesionId'
+      responses:
+        '204':
+          description: Sesión eliminada
+
+  /salas:
+    get:
+      summary: Obtener salas
+      responses:
+        '200':
+          description: Lista de salas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Sala'
+
+    post:
+      summary: Crear sala
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalaInput'
+      responses:
+        '201':
+          description: Sala creada
+
+  /salas/{id}:
+    get:
+      summary: Obtener sala por ID
+      parameters:
+        - $ref: '#/components/parameters/SalaId'
+      responses:
+        '200':
+          description: Sala encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sala'
+
+    put:
+      summary: Actualizar sala
+      parameters:
+        - $ref: '#/components/parameters/SalaId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalaInput'
+      responses:
+        '200':
+          description: Sala actualizada
+
+    delete:
+      summary: Eliminar sala
+      parameters:
+        - $ref: '#/components/parameters/SalaId'
+      responses:
+        '204':
+          description: Sala eliminada
+
+  /reservas:
+    post:
+      summary: Crear reserva
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaInput'
+      responses:
+        '201':
+          description: Reserva creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+        '409':
+          description: Conflicto de asientos
+
+  /reservas/{id}:
+    delete:
+      summary: Cancelar reserva
+      parameters:
+        - $ref: '#/components/parameters/ReservaId'
+      responses:
+        '204':
+          description: Reserva cancelada
+
+  /usuarios/{id}/reservas:
+    get:
+      summary: Ver reservas de un usuario
+      parameters:
+        - $ref: '#/components/parameters/UsuarioId'
+      responses:
+        '200':
+          description: Lista de reservas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reserva'
+
+components:
+
+  parameters:
+    PeliculaId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+
+    SesionId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+
+    SalaId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+
+    ReservaId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+
+    UsuarioId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+
+  schemas:
+
+    Pelicula:
+      type: object
+      properties:
+        id:
+          type: integer
+        titulo:
+          type: string
+        sinopsis:
+          type: string
+        duracionMinutos:
+          type: integer
+        genero:
+          type: string
+        clasificacionEdad:
+          type: string
+        fechaEstreno:
+          type: string
+          format: date
+        enCartelera:
+          type: boolean
+
+    PeliculaInput:
+      type: object
+      required:
+        - titulo
+        - duracionMinutos
+        - genero
+      properties:
+        titulo:
+          type: string
+        sinopsis:
+          type: string
+        duracionMinutos:
+          type: integer
+        genero:
+          type: string
+        clasificacionEdad:
+          type: string
+        fechaEstreno:
+          type: string
+          format: date
+        enCartelera:
+          type: boolean
+
+    Sesion:
+      type: object
+      properties:
+        id:
+          type: integer
+        peliculaId:
+          type: integer
+        salaId:
+          type: integer
+        fechaHora:
+          type: string
+          format: date-time
+        idioma:
+          type: string
+        precio:
+          type: number
+          format: float
+        aforoDisponible:
+          type: integer
+
+    SesionInput:
+      type: object
+      properties:
+        peliculaId:
+          type: integer
+        salaId:
+          type: integer
+        fechaHora:
+          type: string
+          format: date-time
+        idioma:
+          type: string
+        precio:
+          type: number
+          format: float
+
+    Sala:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        capacidad:
+          type: integer
+
+    SalaInput:
+      type: object
+      properties:
+        nombre:
+          type: string
+        capacidad:
+          type: integer
+
+    ReservaInput:
+      type: object
+      properties:
+        usuarioId:
+          type: integer
+        sesionId:
+          type: integer
+        asientos:
+          type: array
+          items:
+            type: string
+
+    Reserva:
+      type: object
+      properties:
+        id:
+          type: integer
+        codigoReserva:
+          type: string
+        estado:
+          type: string
+        total:
+          type: number
+        fechaCreacion:
+          type: string
+          format: date-time
